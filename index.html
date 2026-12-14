@@ -163,6 +163,12 @@ body.milk .tabs,body.milk .tot,body.milk #bk,body.milk #parties,body.milk #tf,bo
 .mcal .ok{background:var(--grb);color:var(--gr)}.mcal .kam{background:rgba(245,158,11,.25);color:#d97706}.mcal .no{background:var(--rdb);color:var(--rd)}.mcal .zy{background:rgba(124,58,237,.18);color:#7c3aed}
 .mcal .td{border:2px solid var(--ac)}.mcal .on{outline:3px solid var(--ac)}.mcal button:disabled{opacity:.35}
 .mstep{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}#mk .mstep .sm{margin:0;padding:9px 14px}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile,.tile.w{grid-column:auto;min-height:124px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:11px 9px;border-radius:20px}
+.tile:after{width:70px;height:70px;right:-24px;top:-24px}.tile .ic{width:40px;height:40px;border-radius:13px;font-size:22px}
+.tile>div{min-width:0;max-width:100%}.tile b{font-size:13.5px;line-height:1.2}.tile .tv{font-size:14px;margin-top:3px;overflow-wrap:anywhere}.tile small{font-size:11px;line-height:1.25;display:block}
+.tile.c9{background:linear-gradient(135deg,#4d7c0f,#84cc16)}
+#sj{display:none;margin-bottom:10px}#hm.ed #sj{display:block}#hm.ed .tile{outline:2px dashed var(--mut);outline-offset:2px}#hm.ed .tile.pk{outline:4px solid var(--ac)}#hm.ed .tile.c9{opacity:.4}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f4f4c">
@@ -182,15 +188,17 @@ body.milk .tabs,body.milk .tot,body.milk #bk,body.milk #parties,body.milk #tf,bo
 <div id="bar"><button type="button" class="sm" id="back">← Wapas</button><b id="ttl"></b><span id="sum"></span></div>
 <div id="hm">
  <div class="hsum"><div class="hs g"><small>Total lena</small><b id="hl">₹0</b></div><div class="hs r"><small>Total dena</small><b id="hd">₹0</b></div></div>
+ <div class="card" id="sj"><b>Box sajayein</b><div class="mut">Jis box ko hatana hai use dabao, phir jahan le jana hai wahan dabao.</div><div class="act"><button type="button" class="sm" id="sjn">🔤 Naam se</button><button type="button" class="sm" id="sjd">↩️ Pehle jaisa</button><button type="button" class="sm" id="sjok">✅ Ho gaya</button></div></div>
  <div class="tiles">
   <div class="tile c1" data-go="customer"><span class="ic">👥</span><div><b>Customer</b><div class="tv" id="hc">₹0</div><small>lena baaki</small></div></div>
   <div class="tile c2" data-go="party"><span class="ic">🏢</span><div><b>Party</b><div class="tv" id="hp">₹0</div><small>dena baaki</small></div></div>
   <div class="tile c3" data-go="cash"><span class="ic">💵</span><div><b>Cash book</b><div class="tv" id="hcs">₹0</div><small>haath mein</small></div></div>
   <div class="tile c4" data-go="interest"><span class="ic">💰</span><div><b>Byaj / Interest</b><div class="tv" id="hbj">₹0</div><small>kul baaki</small></div></div>
   <div class="tile c5" data-go="finance"><span class="ic">📅</span><div><b>Finance 120 din</b><div class="tv" id="hfn">₹0</div><small>kul baaki</small></div></div>
-  <div class="tile c8 w" data-go="milk"><span class="ic">🥛</span><div><b>Doodh hisab</b><div class="tv" id="hmk">₹0</div></div></div>
+  <div class="tile c8" data-go="milk"><span class="ic">🥛</span><div><b>Doodh hisab</b><div class="tv" id="hmk">₹0</div></div></div>
   <div class="tile c6" data-act="bk"><span class="ic">💾</span><div><b>Backup / Restore</b><small>data bachayein</small></div></div>
-  <div class="tile c7 w" data-act="lock"><span class="ic">🔒</span><div><b>App lock karein</b><small>Slide karein ➡️ · PIN se surakshit</small></div></div>
+  <div class="tile c7" data-act="lock"><span class="ic">🔒</span><div><b>Lock karein</b><small>Slide karein ➡️</small></div></div>
+  <div class="tile c9" data-act="sort"><span class="ic">↕️</span><div><b>Sajayein</b><small>box aage-peeche</small></div></div>
  </div>
 </div>
 <div class="tot">
@@ -473,9 +481,23 @@ function fInit(){
   frender();fInfo();render()};
  closeF()}
 function hmInit(){Array.prototype.forEach.call(document.querySelectorAll(".tile"),function(t){t.onclick=function(){var v=t.getAttribute("data-go"),a=t.getAttribute("data-act");if(v){go(v);push(v)}else if(a=="bk"){var b=$("bk");b.className=b.className.indexOf("hide")>-1?"card":"card hide";if(b.className=="card")b.scrollIntoView({block:"start"})}else if(a=="lock")$("lk").click()}})}
+var TO="hisab-kitab-tiles";
+function tiles(){return Array.prototype.slice.call(document.querySelectorAll(".tile"))}
+function tkey(t){return t.getAttribute("data-go")||t.getAttribute("data-act")}
+function tApply(o){var d=tiles().map(tkey);o=(o||[]).filter(function(k){return d.indexOf(k)>-1});d.forEach(function(k){if(o.indexOf(k)<0)o.push(k)});tiles().forEach(function(t){t.style.order=o.indexOf(tkey(t))});return o}
+function sjInit(){var o=[],pick=null;try{o=JSON.parse(localStorage.getItem(TO)||"[]")}catch(e){}o=tApply(o);
+ function keep(n){o=tApply(n);try{localStorage.setItem(TO,JSON.stringify(o))}catch(e){}}
+ function clear(){pick=null;tiles().forEach(function(t){t.classList.remove("pk")})}
+ document.querySelector(".tiles").addEventListener("click",function(e){var t=e.target.closest(".tile");if(!t)return;var ed=$("hm").classList.contains("ed");
+  if(!ed){if(tkey(t)=="sort"){e.stopPropagation();$("hm").classList.add("ed");window.scrollTo(0,0)}return}
+  e.stopPropagation();if(tkey(t)=="sort")return;if(!pick){pick=t;t.classList.add("pk");return}
+  if(pick!==t){var n=o.slice(),a=n.indexOf(tkey(pick)),b=n.indexOf(tkey(t));n.splice(a,1);n.splice(b,0,tkey(pick));keep(n)}clear()},true);
+ $("sjn").onclick=function(){var T=tiles().sort(function(a,b){var x=tkey(a)=="sort",y=tkey(b)=="sort";return x-y||a.querySelector("b").textContent.localeCompare(b.querySelector("b").textContent)});clear();keep(T.map(tkey))};
+ $("sjd").onclick=function(){clear();try{localStorage.removeItem(TO)}catch(e){}o=tApply([])};
+ $("sjok").onclick=function(){clear();$("hm").classList.remove("ed")}}
 function swInit(){var t=document.querySelector(".tile.c7"),x=null,y=0,dx=0,moved=false;
  function end(go){if(x===null)return;x=null;t.style.transform="";if(go&&Math.abs(dx)>80){$("lk").click()}}
- t.addEventListener("pointerdown",function(e){x=e.clientX;y=e.clientY;dx=0;moved=false;try{t.setPointerCapture(e.pointerId)}catch(z){}});
+ t.addEventListener("pointerdown",function(e){if($("hm").classList.contains("ed"))return;x=e.clientX;y=e.clientY;dx=0;moved=false;try{t.setPointerCapture(e.pointerId)}catch(z){}});
  t.addEventListener("pointermove",function(e){if(x===null)return;dx=e.clientX-x;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y))moved=true;if(moved)t.style.transform="translateX("+dx+"px)"});
  t.addEventListener("pointerup",function(){end(moved)});t.addEventListener("pointercancel",function(){end(false)});
  var tap=t.onclick;t.onclick=function(e){if(moved){moved=false;return}tap.call(t,e)}}
@@ -643,7 +665,7 @@ function cleanM(a){if(!a)return null;var rx=/^\d{4}-\d{2}-\d{2}$/,en={},mm={};a=
  Object.keys(a.en||{}).forEach(function(k){var x=a.en[k];if(/^\d{4}-\d{2}-\d{2}\|[se]\|[cb]$/.test(k)&&x&&isFinite(+x.q)&&isFinite(+x.r))en[k]={q:+x.q,r:+x.r,a:x.a?1:0}});
  return{id:Math.floor(+a.id)||Date.now(),name:String(a.name||""),m:mm,dir:a.dir=="dete"?"dete":"lete",auto:!!a.auto,from:rx.test(a.from)?a.from:today(),en:en,pay:(Array.isArray(a.pay)?a.pay:[]).map(function(x){return x&&+x.a>0&&rx.test(x.d)?{id:Math.floor(+x.id)||Date.now(),d:x.d,a:+x.a}:null}).filter(Boolean)}}
 function mInit(){$("mk").onclick=mClick;mAuto();document.addEventListener("visibilitychange",function(){if(!document.hidden){mAuto();mInfo();if(document.body.className=="milk"&&!mform&&!mday&&!mpay)mrender()}})}
-mInit();bkInit();lInit();fInit();pInit();hmInit();swInit();sInit();names();reset();render();base=dep(location.hash.replace("#","")||"home");route();window.addEventListener("hashchange",route);
+mInit();bkInit();lInit();fInit();pInit();hmInit();swInit();sjInit();sInit();names();reset();render();base=dep(location.hash.replace("#","")||"home");route();window.addEventListener("hashchange",route);
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
