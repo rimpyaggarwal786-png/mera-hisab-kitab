@@ -142,6 +142,7 @@ body.fin .tabs,body.fin .tot,body.fin #bk,body.fin #parties,body.fin #tf,body.fi
 .tile.w{grid-column:1/-1;min-height:78px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
 .tile.c1{background:linear-gradient(135deg,#1d4ed8,#22d3ee)}.tile.c2{background:linear-gradient(135deg,#7e22ce,#f472b6)}.tile.c3{background:linear-gradient(135deg,#15803d,#86efac)}.tile.c4{background:linear-gradient(135deg,#d97706,#fb7185)}.tile.c5{background:linear-gradient(135deg,#0f766e,#38bdf8)}.tile.c6{background:linear-gradient(135deg,#475569,#a78bfa)}.tile.c7{background:linear-gradient(135deg,#0f172a,#334155)}
 .tile:active{transform:scale(.98)}
+.tile.c7{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 /* avatar grid + sort chips */
 .avg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin-bottom:10px}.avt{text-align:center;cursor:pointer;min-width:0}
 .avc{width:64px;height:64px;max-width:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;color:#fff;font-size:28px;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.22)}
@@ -177,7 +178,7 @@ body.fin .tabs,body.fin .tot,body.fin #bk,body.fin #parties,body.fin #tf,body.fi
   <div class="tile c4" data-go="interest"><span class="ic">💰</span><div><b>Byaj / Interest</b><div class="tv" id="hbj">₹0</div><small>kul baaki</small></div></div>
   <div class="tile c5" data-go="finance"><span class="ic">📅</span><div><b>Finance 120 din</b><div class="tv" id="hfn">₹0</div><small>kul baaki</small></div></div>
   <div class="tile c6" data-act="bk"><span class="ic">💾</span><div><b>Backup / Restore</b><small>data bachayein</small></div></div>
-  <div class="tile c7 w" data-act="lock"><span class="ic">🔒</span><div><b>App lock karein</b><small>PIN se surakshit</small></div></div>
+  <div class="tile c7 w" data-act="lock"><span class="ic">🔒</span><div><b>App lock karein</b><small>Slide karein ➡️ · PIN se surakshit</small></div></div>
  </div>
 </div>
 <div class="tot">
@@ -459,6 +460,12 @@ function fInit(){
   frender();fInfo();render()};
  closeF()}
 function hmInit(){Array.prototype.forEach.call(document.querySelectorAll(".tile"),function(t){t.onclick=function(){var v=t.getAttribute("data-go"),a=t.getAttribute("data-act");if(v){go(v);push(v)}else if(a=="bk"){var b=$("bk");b.className=b.className.indexOf("hide")>-1?"card":"card hide";if(b.className=="card")b.scrollIntoView({block:"start"})}else if(a=="lock")$("lk").click()}})}
+function swInit(){var t=document.querySelector(".tile.c7"),x=null,y=0,dx=0,moved=false;
+ function end(go){if(x===null)return;x=null;t.style.transform="";if(go&&Math.abs(dx)>80){$("lk").click()}}
+ t.addEventListener("pointerdown",function(e){x=e.clientX;y=e.clientY;dx=0;moved=false;try{t.setPointerCapture(e.pointerId)}catch(z){}});
+ t.addEventListener("pointermove",function(e){if(x===null)return;dx=e.clientX-x;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y))moved=true;if(moved)t.style.transform="translateX("+dx+"px)"});
+ t.addEventListener("pointerup",function(){end(moved)});t.addEventListener("pointercancel",function(){end(false)});
+ var tap=t.onclick;t.onclick=function(e){if(moved){moved=false;return}tap.call(t,e)}}
 function hmv(sc,sp,tl,td,tc){$("hl").textContent=fm(tl);$("hd").textContent=fm(td);$("hc").textContent=(sc<0?"−":"")+fm(sc);$("hp").textContent=(sp<0?"−":"")+fm(sp);$("hcs").textContent=(tc<0?"−":"")+fm(tc);$("hbj").textContent=fm(lTotal());$("hfn").textContent=fm(fTotal())}
 var srt="date";try{srt=localStorage.getItem("hisab-kitab-sort")||"date"}catch(e){}
 function etm(e){if(!(e.id>1e12))return"";var d=new Date(e.id),h=d.getHours();return String(h%12||12).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+(h<12?" AM":" PM")}
@@ -540,7 +547,7 @@ $("parties").onclick=function(ev){var t=ev.target,ea=t.getAttribute("data-ea");
  if(t.id=="eas"){var nn=$("ean").value.trim();if(!nn)return;var j=eaKey.indexOf("|"),ok=eaKey.slice(0,j),on=eaKey.slice(j+1);
   E.forEach(function(e){if(e.kind==ok&&e.party==on){e.kind=eaKind;e.party=nn}});save();eaKey=null;names();setTab(eaKind);return}
  var c=t.closest("[data-p]");if(!c)return;var p=c.getAttribute("data-p");if(flt===p)return;flt=p;render();push(tab+"-acct");window.scrollTo(0,0)};
-bkInit();lInit();fInit();pInit();hmInit();sInit();names();reset();render();base=dep(location.hash.replace("#","")||"home");route();window.addEventListener("hashchange",route);
+bkInit();lInit();fInit();pInit();hmInit();swInit();sInit();names();reset();render();base=dep(location.hash.replace("#","")||"home");route();window.addEventListener("hashchange",route);
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
