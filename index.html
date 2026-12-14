@@ -301,7 +301,7 @@ function doRestore(mg){if(!pend)return;var n=pend.length;if(mg){var ids={};E.for
 function showText(txt,m){$("bkx").className="";$("bkta").value=txt;msg(m)}
 function bkInit(){
  try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
- $("bkb").onclick=function(){var txt=bkJson();if(!DL){showText(txt,"Download yahan available nahi hai. Neeche ka text copy karke Notes ya WhatsApp mein save kar lein.");return}
+ $("bkb").onclick=function(){var txt=bkJson();if(!DL){try{var u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="hisab-kitab-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);try{localStorage.setItem(LK,today())}catch(e){}bkInfo();msg("✅ Backup file Downloads mein bheji gayi hai. Ek baar wahan check kar lein.")}catch(e){showText(txt,"Download nahi ho paya. Neeche ka text copy karke save kar lein.")}return}
   DL.save({filename:"hisab-kitab-backup-"+today()+".json",data:txt}).then(function(){msg("✅ Backup save ho gaya.");try{localStorage.setItem(LK,today())}catch(e){}bkInfo()}).catch(function(e){if(e&&e.code=="declined")msg("Backup cancel hua.");else showText(txt,"Download nahi ho paya. Neeche ka text copy karke save kar lein.")})};
  $("bkr").onclick=function(){$("bkf").click()};
  $("bkf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){stage(r.result)};r.readAsText(f);this.value=""};
