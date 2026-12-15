@@ -207,6 +207,10 @@ body.dbook .tabs,body.dbook .tot,body.dbook #bk,body.dbook #parties,body.dbook #
 .n4 .lbox,.n5 .lbox{padding:8px 3px;border-radius:14px}.n4 .lbox b{font-size:11.5px;line-height:1.2}.n5 .lbox b{font-size:10.5px;line-height:1.2}.n4 .lbal{font-size:10.5px}.n5 .lbal{font-size:9.5px}.n4 .lbox small,.n5 .lbox small,.n4 .lsh,.n5 .lsh{display:none}.n5 .lav{width:28px;height:28px;font-size:14px}
 .hero.bh{background:linear-gradient(135deg,#1e40af,#7c3aed 60%,#db2777)}#lb .acts .sm{margin:0}
 #lg{margin-bottom:10px}#lgc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#lgc .sm{width:100%;padding:10px}#lgc .sm.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.avt{position:relative}.ast,.lst{position:absolute;width:30px!important;height:30px;padding:0!important;border:0!important;border-radius:50%!important;font-size:18px;line-height:1;background:rgba(255,255,255,.92)!important;color:#9ca3af!important;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:2}
+.ast{top:-4px;right:0;width:26px!important;height:26px;font-size:15px}.lst{top:8px;left:8px}.ast.on,.lst.on,.stb.on{color:#f59e0b!important}
+.n2 .lst{left:auto;right:56px;top:12px}.n3 .lst{top:3px;left:3px;width:26px!important;height:26px;font-size:15px}.n4 .lst,.n5 .lst{top:1px;left:1px;width:20px!important;height:20px;font-size:12px}
+#lb .acts .sm.stb,.sm.stb{font-weight:800;font-size:16px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f4f4c">
@@ -356,14 +360,14 @@ function rateHtml(name){var m={};E.filter(function(e){return e.kind==tab&&e.part
 var DL=null,pend=null,LK="hisab-kitab-lastbk";
 function msg(s){$("bkm").textContent=s}
 function bkInfo(){var l="";try{l=localStorage.getItem(LK)||""}catch(e){}$("bki").textContent=E.length+" entries · Aakhri backup: "+(l||"abhi tak nahi")}
-function bkJson(){return JSON.stringify({app:"hisab-kitab",ver:2,at:new Date().toISOString(),entries:E,loans:LN,fin:FN,milk:MK})}
+function bkJson(){return JSON.stringify({app:"hisab-kitab",ver:2,at:new Date().toISOString(),entries:E,loans:LN,fin:FN,milk:MK,stars:Object.keys(ST)})}
 function clean(e){if(!e||!{lena:1,dena:1,mila:1,diya:1,jama:1}[e.type])return null;var a=+e.amt;if(!isFinite(a))return null;var n=+e.net,j=e.type=="jama";
  return{id:Math.floor(+e.id)||Date.now()+Math.floor(Math.random()*1000),kind:j?"cash":e.kind=="party"?"party":"customer",party:j?"":String(e.party||""),type:e.type,amt:a,pct:+e.pct||0,net:isFinite(n)?n:a,mode:e.mode=="cash"?"cash":e.mode=="bank"?"bank":"",rnd:["near","down","up"].indexOf(e.rnd)>-1?e.rnd:"",date:String(e.date||today()).slice(0,10),note:String(e.note||""),items:(Array.isArray(e.items)?e.items:[]).map(function(i){return{n:String(i&&i.n||""),q:+(i&&i.q)||1,r:+(i&&i.r)||0}}),rcn:String(e.rcn||""),rcp:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(e.rcp||"")?e.rcp:""}}
 function stageJson(txt){var o;try{o=JSON.parse(txt)}catch(e){msg("❌ Ye valid backup nahi hai.");return}
  var a=Array.isArray(o)?o:(o&&o.entries);if(!Array.isArray(a)){msg("❌ Backup mein entries nahi mili.");return}
- var c=a.map(clean).filter(Boolean);pendL=(o&&Array.isArray(o.loans))?o.loans.map(cleanL).filter(Boolean):null;pendF=(o&&Array.isArray(o.fin))?o.fin.map(cleanF).filter(Boolean):null;pendM=(o&&Array.isArray(o.milk))?o.milk.map(cleanM).filter(Boolean):null;if(!c.length&&!(pendM&&pendM.length)){msg("❌ Backup mein koi entry nahi mili.");return}
+ var c=a.map(clean).filter(Boolean);pendL=(o&&Array.isArray(o.loans))?o.loans.map(cleanL).filter(Boolean):null;pendF=(o&&Array.isArray(o.fin))?o.fin.map(cleanF).filter(Boolean):null;pendS=(o&&Array.isArray(o.stars))?o.stars.filter(function(k){return/^(customer|party)\|/.test(k)}):null;pendM=(o&&Array.isArray(o.milk))?o.milk.map(cleanM).filter(Boolean):null;if(!c.length&&!(pendM&&pendM.length)){msg("❌ Backup mein koi entry nahi mili.");return}
  pend=c;$("bkq").className="";$("bkqt").textContent="Backup mein "+c.length+" entries hain"+(o&&o.at?" ("+String(o.at).slice(0,10)+")":"")+". Abhi "+E.length+" entries hain.";msg("")}
-function doRestore(mg){if(!pend)return;var n=pend.length;if(mg){var ids={};E.forEach(function(e){ids[e.id]=1});var add=pend.filter(function(e){return!ids[e.id]});E=E.concat(add);n=add.length;if(pendL){var li={};LN.forEach(function(x){li[x.id]=1});pendL.forEach(function(x){if(!li[x.id])LN.push(x)});saveL()}if(pendF){var fi={};FN.forEach(function(x){fi[x.id]=1});pendF.forEach(function(x){if(!fi[x.id])FN.push(x)});saveF()}if(pendM){var mi={};MK.forEach(function(x){mi[x.id]=1});pendM.forEach(function(x){if(!mi[x.id])MK.push(x)});saveM()}}else{E=pend;if(pendM){MK=pendM;saveM()}if(pendL){LN=pendL;saveL()}if(pendF){FN=pendF;saveF()}}pend=null;pendL=null;pendF=null;pendM=null;$("bkq").className="hide";save();names();render();msg("✅ "+n+" entries "+(mg?"jud gayi.":"restore ho gayi."))}
+function doRestore(mg){if(!pend)return;var n=pend.length;if(mg){var ids={};E.forEach(function(e){ids[e.id]=1});var add=pend.filter(function(e){return!ids[e.id]});E=E.concat(add);n=add.length;if(pendL){var li={};LN.forEach(function(x){li[x.id]=1});pendL.forEach(function(x){if(!li[x.id])LN.push(x)});saveL()}if(pendF){var fi={};FN.forEach(function(x){fi[x.id]=1});pendF.forEach(function(x){if(!fi[x.id])FN.push(x)});saveF()}if(pendM){var mi={};MK.forEach(function(x){mi[x.id]=1});pendM.forEach(function(x){if(!mi[x.id])MK.push(x)});saveM()}}else{E=pend;if(pendM){MK=pendM;saveM()}if(pendL){LN=pendL;saveL()}if(pendF){FN=pendF;saveF()}}if(pendS){if(!mg)ST={};pendS.forEach(function(k){ST[k]=1});saveS();pendS=null}pend=null;pendL=null;pendF=null;pendM=null;$("bkq").className="hide";save();names();render();msg("✅ "+n+" entries "+(mg?"jud gayi.":"restore ho gayi."))}
 function showText(txt,m){$("bkx").className="";$("bkta").value=txt;msg(m)}
 function b64(u){var s="";for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 function unb64(t){var s=atob(t),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -594,10 +598,10 @@ function swInit(){var t=document.querySelector(".tile.c7"),x=null,y=0,dx=0,moved
 function hmv(sc,sp,tl,td,tc){$("hl").textContent=fm(tl);$("hd").textContent=fm(td);$("hc").textContent=(sc<0?"−":"")+fm(sc);$("hp").textContent=(sp<0?"−":"")+fm(sp);$("hcs").textContent=(tc<0?"−":"")+fm(tc);$("hbj").textContent=fm(lTotal());$("hfn").textContent=fm(fTotal())}
 var srt="date";try{srt=localStorage.getItem("hisab-kitab-sort")||"date"}catch(e){}
 function etm(e){if(!(e.id>1e12))return"";var d=new Date(e.id),h=d.getHours();return String(h%12||12).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+(h<12?" AM":" PM")}
-function accSort(a,b){if(srt=="amt")return Math.abs(b.b)-Math.abs(a.b);if(srt=="date")return b.d<a.d?-1:b.d>a.d?1:a.n.localeCompare(b.n);if(srt=="new")return b.f-a.f;if(srt=="old")return a.f-b.f;return a.n.localeCompare(b.n)}
+function accSort(a,b){var s=isS(b.k,b.n)-isS(a.k,a.n);if(s)return s;if(srt=="amt")return Math.abs(b.b)-Math.abs(a.b);if(srt=="date")return b.d<a.d?-1:b.d>a.d?1:a.n.localeCompare(b.n);if(srt=="new")return b.f-a.f;if(srt=="old")return a.f-b.f;return a.n.localeCompare(b.n)}
 function entSort(a,b){if(srt=="amt")return b.amt-a.amt;if(srt=="old")return a.id-b.id;if(srt=="new")return b.id-a.id;if(srt=="name")return(a.note||"").localeCompare(b.note||"")||b.id-a.id;return b.date.localeCompare(a.date)||b.id-a.id}
 function avc(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;var c=["#6a9a35","#455a64","#0057a3","#78909c","#e91e63","#f4511e","#8e24aa","#00897b","#3949ab","#c0792b"];return c[Math.abs(h)%c.length]}
-function avTile(a){var c=a.b>0?"ps":a.b<0?"ng":"",nat=a.k=="party"?-a.b:a.b;return '<div class="avt" data-p="'+esc(a.n)+'"><span class="avc" style="background:'+avc(a.n)+'">'+esc((a.n||"?").charAt(0).toUpperCase())+'</span><div class="avn" data-nt>'+esc(a.n)+'</div><div class="avb '+c+'">'+(nat<0?"−":"")+fm(a.b)+'</div></div>'}
+function avTile(a){var c=a.b>0?"ps":a.b<0?"ng":"",nat=a.k=="party"?-a.b:a.b;return '<div class="avt" data-p="'+esc(a.n)+'">'+starBtn(a.k,a.n,"ast")+'<span class="avc" style="background:'+avc(a.n)+'">'+esc((a.n||"?").charAt(0).toUpperCase())+'</span><div class="avn" data-nt>'+esc(a.n)+'</div><div class="avb '+c+'">'+(nat<0?"−":"")+fm(a.b)+'</div></div>'}
 function sUI(){Array.prototype.forEach.call($("srt").querySelectorAll("button"),function(b){b.className=b.getAttribute("data-s")==srt?"on":""})}
 function sInit(){$("srt").onclick=function(ev){var s=ev.target.getAttribute("data-s");if(!s)return;srt=s;try{localStorage.setItem("hisab-kitab-sort",s)}catch(e){}sUI();render()};sUI()}
 function cur(){return document.body.className=="home"?"home":document.body.className=="dbook"?"daily":document.body.className=="lbook"?(lbSel!==null?"ledger-acct":"ledger"):document.body.className=="milk"?(msel?"milk-acct":"milk"):document.body.className=="int"?(lsel?"interest-acct":"interest"):document.body.className=="fin"?(fsel?"finance-acct":"finance"):tab+(flt&&tab!="cash"?"-acct":"")}
@@ -630,7 +634,7 @@ function render(){bkInfo();lInfo();fInfo();mInfo();if(document.body.className!="
   L.forEach(function(a){if(flt&&a.n!==flt)return;if(!flt){h+=avTile(a);return}var c=a.b>0?"g":a.b<0?"r":"",nat=a.k=="party"?-a.b:a.b,t=(a.b>0?"Lena hai":a.b<0?"Dena hai":"Hisab barabar")+(nat<0?" (zyada payment)":"");
    var ak=a.k+"|"+a.n;
    if(eaKey===ak){h+='<div class="card"><label>Naam badlein</label><input id="ean" value="'+esc(eaName)+'"><label>Ye Customer hai ya Party?</label><div class="seg"><button type="button" id="eak1" class="'+(eaKind=="customer"?"on":"")+'">Customer</button><button type="button" id="eak2" class="'+(eaKind=="party"?"on":"")+'">Party</button></div><div class="act"><button class="go sm" id="eas" style="margin:0">Save</button><button class="sm" id="eac">Cancel</button></div></div>';return}
-   h+='<div class="card pr'+(flt===a.n?" sel":"")+'" data-p="'+esc(a.n)+'"><div><b data-nt>'+esc(a.n)+'</b><div class="mut">'+t+'</div></div><div style="text-align:right"><div class="amt '+c+'">'+(nat<0?"−":"")+fm(a.b)+'</div><button class="sm" data-rl="'+esc(a.n)+'" style="margin-top:4px">📋 Rate</button> <button class="sm" data-pm="mila|'+esc(ak)+'" style="margin-top:4px">💰 Mila</button> <button class="sm" data-pm="diya|'+esc(ak)+'" style="margin-top:4px">💸 Diya</button> <button class="sm" data-ea="'+esc(ak)+'" style="margin-top:4px">✏️ Edit</button></div></div>'})}
+   h+='<div class="card pr'+(flt===a.n?" sel":"")+'" data-p="'+esc(a.n)+'"><div><b data-nt>'+esc(a.n)+'</b><div class="mut">'+t+'</div></div><div style="text-align:right"><div class="amt '+c+'">'+(nat<0?"−":"")+fm(a.b)+'</div>'+starBtn(a.k,a.n,"sm stb")+' <button class="sm" data-rl="'+esc(a.n)+'" style="margin-top:4px">📋 Rate</button> <button class="sm" data-pm="mila|'+esc(ak)+'" style="margin-top:4px">💰 Mila</button> <button class="sm" data-pm="diya|'+esc(ak)+'" style="margin-top:4px">💸 Diya</button> <button class="sm" data-ea="'+esc(ak)+'" style="margin-top:4px">✏️ Edit</button></div></div>'})}
  if(!flt&&tab!="cash")h='<div class="avg">'+h+'</div>';
  $("parties").innerHTML=h;
  if(rlName&&tab!="cash"){var cd=Array.prototype.filter.call($("parties").querySelectorAll("[data-p]"),function(x){return x.getAttribute("data-p")===rlName})[0];if(cd)cd.insertAdjacentHTML("afterend",rateHtml(rlName))}
@@ -664,7 +668,7 @@ $("list").onclick=function(ev){var im=ev.target.getAttribute("data-im");if(im){v
   $("ft").textContent="Entry edit karein";$("save").textContent="Badlav save karein";$("cancel").className="sm";prev();openForm()}
  if(de){de=+de;if(delId===de){E=E.filter(function(z){return z.id!==de});delId=null;save();render();names()}else{delId=de;render()}}
 };
-$("parties").onclick=function(ev){var t=ev.target,ea=t.getAttribute("data-ea");
+$("parties").onclick=function(ev){var t=ev.target,ea=t.getAttribute("data-ea");var sk=t.getAttribute("data-star");if(sk){starTog(sk);render();return}
  var rl=t.getAttribute("data-rl");if(rl){rlName=rlName===rl?null:rl;render();return}
  if(t.id=="rlx"){rlName=null;render();return}
  var pm=t.getAttribute("data-pm");
@@ -673,7 +677,7 @@ $("parties").onclick=function(ev){var t=ev.target,ea=t.getAttribute("data-ea");
  if(t.id=="eak1"||t.id=="eak2"){eaName=$("ean").value;eaKind=t.id=="eak1"?"customer":"party";render();return}
  if(t.id=="eac"){eaKey=null;render();return}
  if(t.id=="eas"){var nn=$("ean").value.trim();if(!nn)return;var j=eaKey.indexOf("|"),ok=eaKey.slice(0,j),on=eaKey.slice(j+1);
-  E.forEach(function(e){if(e.kind==ok&&e.party==on){e.kind=eaKind;e.party=nn}});save();eaKey=null;names();setTab(eaKind);return}
+  E.forEach(function(e){if(e.kind==ok&&e.party==on){e.kind=eaKind;e.party=nn}});starMove(ok,on,eaKind,nn);save();eaKey=null;names();setTab(eaKind);return}
  var c=t.closest("[data-p]");if(!c)return;var p=c.getAttribute("data-p");if(flt===p)return;flt=p;render();push(tab+"-acct");window.scrollTo(0,0)};
 var MK=[],MKY="hisab-kitab-milk-v1",msel=null,mmon="",mday=null,mform=null,mpay=false,mdel=false,pendM=null,mauto=false;
 try{MK=JSON.parse(localStorage.getItem(MKY)||"[]")}catch(e){MK=[]}
@@ -783,6 +787,12 @@ function mInit(){$("mk").onclick=mClick;$("mk").oninput=function(ev){if(ev.targe
 mInit();var bS="new",dbDate=today(),dbRows=null,bEdit=null,bDel=null,lbSel=null,lbQ="",lbRen=0,lbX=false,bMsg="";
 try{bS=localStorage.getItem("hisab-kitab-booksort")||"new"}catch(e){}
 var lbC=3;try{lbC=+localStorage.getItem("hisab-kitab-cols")||3}catch(e){}
+var ST={},STK="hisab-kitab-stars",pendS=null;try{(JSON.parse(localStorage.getItem(STK)||"[]")||[]).forEach(function(k){ST[k]=1})}catch(e){}
+function saveS(){try{localStorage.setItem(STK,JSON.stringify(Object.keys(ST)))}catch(e){}}
+function isS(k,n){return ST[k+"|"+n]?1:0}
+function starTog(key){if(ST[key])delete ST[key];else ST[key]=1;saveS()}
+function starMove(k,n,k2,n2){if(!ST[k+"|"+n]||(k==k2&&n==n2))return;delete ST[k+"|"+n];ST[k2+"|"+n2]=1;saveS()}
+function starBtn(k,n,cls){var on=isS(k,n);return'<button type="button" class="'+cls+(on?" on":"")+'" data-star="'+esc(k+"|"+n)+'" data-b="'+esc("star|"+k+"|"+n)+'" aria-label="Pin">'+(on?"★":"☆")+'</button>'}
 var BT={lena:"Udhar diya",mc:"Paisa mila (cash)",mb:"Paisa mila (bank)",dc:"Paisa diya (cash)",db:"Paisa diya (bank)",dena:"Maal liya (dena)",jama:"Cash jama"};
 function bCode(e){return e.type=="mila"?(e.mode=="cash"?"mc":"mb"):e.type=="diya"?(e.mode=="cash"?"dc":"db"):e.type}
 function bSet(e,c){e.type=c=="mc"||c=="mb"?"mila":c=="dc"||c=="db"?"diya":c;e.mode=c=="mc"||c=="dc"||c=="jama"?"cash":c=="mb"||c=="db"?"bank":"";e.kind=c=="jama"?"cash":"customer"}
@@ -797,7 +807,7 @@ function bBalTxt(b){return Math.abs(b)<0.01?"Hisab barabar":(b>0?"Lena hai ":"De
 function bBtn(cls,act,txt){return'<button type="button" class="'+cls+'" data-b="'+esc(act)+'">'+txt+'</button>'}
 function bChips(){return'<div class="bch"><span>Sort by:</span>'+[["name","Naam"],["date","Date"],["amt","Amount"],["old","Purana"],["new","Naya"]].map(function(x){return bBtn(bS==x[0]?"on":"","sort|"+x[0],x[1])}).join("")+'</div>'}
 function bSortE(a,b){if(bS=="name")return(a.party||"").localeCompare(b.party||"")||b.id-a.id;if(bS=="date")return b.date.localeCompare(a.date)||b.id-a.id;if(bS=="amt")return bVal(b)-bVal(a);if(bS=="old")return a.id-b.id;return b.id-a.id}
-function bSortA(a,b){if(bS=="date")return b.d.localeCompare(a.d)||a.n.localeCompare(b.n);if(bS=="amt")return Math.abs(b.b)-Math.abs(a.b);if(bS=="old")return a.f-b.f;if(bS=="new")return b.f-a.f;return a.n.localeCompare(b.n)}
+function bSortA(a,b){var s=isS("customer",b.n)-isS("customer",a.n);if(s)return s;if(bS=="date")return b.d.localeCompare(a.d)||a.n.localeCompare(b.n);if(bS=="amt")return Math.abs(b.b)-Math.abs(a.b);if(bS=="old")return a.f-b.f;if(bS=="new")return b.f-a.f;return a.n.localeCompare(b.n)}
 function bOpts(c){return Object.keys(BT).map(function(k){return'<option value="'+k+'"'+(k==c?" selected":"")+'>'+BT[k]+'</option>'}).join("")}
 function bList(){return'<datalist id="bl">'+bCust().map(function(a){return'<option data-nt value="'+esc(a.n)+'">'}).join("")+'</datalist>'}
 function bBoxes(x){return'<div class="bbx">'+x.map(function(y){return'<div class="'+y[0]+'">'+y[1]+'<b>'+y[2]+'</b></div>'}).join("")+'</div>'}
@@ -815,7 +825,7 @@ function dbDraw(){if(!dbRows)dbRows=[blankRow(),blankRow(),blankRow()];
  h+=bBtn("sm","radd","➕ Aur line jodein")+'<div class="prev">'+bMsg+'</div>'+bBtn("go","rsave","💾 Sab save karein")+'</div><div class="prev">✅ Save hote hi entry Ledger book mein chali jati hai</div><div class="sec">📋 Is din ki entries</div>'+bChips()+'<div class="card">'+(day.length?day.sort(bSortE).map(function(e){return bEntry(e,null,true)}).join(""):'<div class="empty">Koi entry nahi</div>')+'</div>';
  $("db").innerHTML=h}
 function lbRowsHtml(){var L=bCust().filter(function(a){return a.n.toLowerCase().indexOf(lbQ.toLowerCase())>-1}).sort(bSortA),C=["#2563eb,#06b6d4","#7c3aed,#ec4899","#15803d,#22c55e","#ea580c,#f59e0b","#be123c,#fb7185","#0f766e,#2dd4bf","#4338ca,#818cf8","#a21caf,#e879f9","#0369a1,#38bdf8","#b45309,#eab308"];
- return L.length?'<div class="lgrid n'+lbC+'">'+L.map(function(a){var h=0;for(var i=0;i<a.n.length;i++)h=(h*31+a.n.charCodeAt(i))>>>0;return'<div class="lbox" style="background:linear-gradient(135deg,'+C[h%C.length]+')" data-b="'+esc("open|"+a.n)+'"><button type="button" class="lsh" data-b="'+esc("send|"+a.n)+'" aria-label="Hisab bhejein">📤</button><span class="lav" data-nt>'+esc(a.n.charAt(0).toUpperCase())+'</span><b data-nt>'+esc(a.n)+'</b><div class="lbal">'+bBalTxt(a.b)+'</div><small>'+a.c+' entries · '+fd(pd(a.d))+'</small></div>'}).join("")+'</div>':'<div class="empty">Koi customer nahi</div>'}
+ return L.length?'<div class="lgrid n'+lbC+'">'+L.map(function(a){var h=0;for(var i=0;i<a.n.length;i++)h=(h*31+a.n.charCodeAt(i))>>>0;return'<div class="lbox" style="background:linear-gradient(135deg,'+C[h%C.length]+')" data-b="'+esc("open|"+a.n)+'">'+starBtn("customer",a.n,"lst")+'<button type="button" class="lsh" data-b="'+esc("send|"+a.n)+'" aria-label="Hisab bhejein">📤</button><span class="lav" data-nt>'+esc(a.n.charAt(0).toUpperCase())+'</span><b data-nt>'+esc(a.n)+'</b><div class="lbal">'+bBalTxt(a.b)+'</div><small>'+a.c+' entries · '+fd(pd(a.d))+'</small></div>'}).join("")+'</div>':'<div class="empty">Koi customer nahi</div>'}
 function bSend(n){var es=E.filter(function(e){return e.kind=="customer"&&e.party===n}).sort(function(a,b){return a.date.localeCompare(b.date)||a.id-b.id});if(!es.length)return;
  var W={hl:["Aapka hisab","Udhar","Jama","Kul udhar","Kul jama","Aapko dena hai","Aapka jama hai","Hisab barabar","purani entries bhi hain"],hi:["आपका हिसाब","उधार","जमा","कुल उधार","कुल जमा","आपको देना है","आपका जमा है","हिसाब बराबर","पुरानी एंट्रियाँ भी हैं"],pa:["ਤੁਹਾਡਾ ਹਿਸਾਬ","ਉਧਾਰ","ਜਮ੍ਹਾਂ","ਕੁੱਲ ਉਧਾਰ","ਕੁੱਲ ਜਮ੍ਹਾਂ","ਤੁਸੀਂ ਦੇਣੇ ਹਨ","ਤੁਹਾਡਾ ਜਮ੍ਹਾਂ ਹੈ","ਹਿਸਾਬ ਬਰਾਬਰ","ਪੁਰਾਣੀਆਂ ਐਂਟਰੀਆਂ ਵੀ ਹਨ"],en:["Your account","Credit","Paid","Total credit","Total paid","You need to pay","Your advance","Settled","older entries"]}[LG]||[];
  var u=0,p=0,bal=0;es.forEach(function(e){bal+=fx(e);if(bUdh(e))u+=bVal(e);else p+=bVal(e)});bal=Math.round(bal*100)/100;var cut=Math.max(0,es.length-30);
@@ -827,7 +837,7 @@ function lbDraw(){var h="";
  else{var es=E.filter(function(e){return e.kind=="customer"&&e.party===lbSel});if(!es.length){lbSel=null;return lbDraw()}
   var run=0,R={},u=0,j=0;es.slice().sort(function(a,b){return a.date.localeCompare(b.date)||a.id-b.id}).forEach(function(e){run+=fx(e);R[e.id]=Math.round(run*100)/100;if(bUdh(e))u+=bVal(e);else j+=bVal(e)});
   h='<div class="hero bh"><div class="nm" data-nt>'+esc(lbSel)+'</div><div class="big">'+bBalTxt(Math.round(run*100)/100)+'</div><div class="stats"><div>Kul udhar<b>'+fm(u)+'</b></div><div>Kul jama<b>'+fm(j)+'</b></div><div>Entries<b>'+es.length+'</b></div></div></div>'+
-  '<div class="acts">'+bBtn("sm wa","send|"+lbSel,"📤 Hisab bhejein")+bBtn("sm","newentry","➕ Nayi entry")+bBtn("sm","ren","✏️ Naam badlein")+bBtn("sm","adel",lbX?"Pakka delete? Saari entries hatengi":"🗑 Khata delete")+'</div>';
+  '<div class="acts">'+starBtn("customer",lbSel,"sm stb")+bBtn("sm wa","send|"+lbSel,"📤 Hisab bhejein")+bBtn("sm","newentry","➕ Nayi entry")+bBtn("sm","ren","✏️ Naam badlein")+bBtn("sm","adel",lbX?"Pakka delete? Saari entries hatengi":"🗑 Khata delete")+'</div>';
   if(lbRen)h+='<div class="card"><label>Naam badlein</label><input id="lbn" value="'+esc(lbSel)+'"><div class="prev">'+bMsg+'</div><div class="act">'+bBtn("sm","rsv","💾 Save karein")+bBtn("sm","ren","Cancel")+'</div></div>';
   h+=bList()+bChips()+'<div class="card">'+es.sort(bSortE).map(function(e){return bEntry(e,R[e.id],false)}).join("")+'</div>'}
  $("lb").innerHTML=h}
@@ -835,7 +845,7 @@ function bDraw(){if(document.body.className=="dbook")dbDraw();else if(document.b
 function dbRead(){var R=$("db").querySelectorAll(".brow");if(!R.length)return;dbRows=Array.prototype.map.call(R,function(d){return{n:d.querySelector(".bn").value,a:d.querySelector(".ba").value,t:d.querySelector(".bt").value,o:d.querySelector(".bo").value}})}
 function showDaily(){bEdit=null;bDel=null;bMsg="";dbDraw();render()}
 function showLedger(){lbSel=null;lbQ="";bEdit=null;bDel=null;lbRen=0;lbX=false;bMsg="";lbDraw();render()}
-function bClick(ev){var t=ev.target.closest("[data-b]");if(!t)return;var s=t.getAttribute("data-b"),i=s.indexOf("|"),c=i<0?s:s.slice(0,i),v=i<0?"":s.slice(i+1),db=document.body.className=="dbook";if(c=="send"){bSend(v);return}if(db)dbRead();
+function bClick(ev){var t=ev.target.closest("[data-b]");if(!t)return;var s=t.getAttribute("data-b"),i=s.indexOf("|"),c=i<0?s:s.slice(0,i),v=i<0?"":s.slice(i+1),db=document.body.className=="dbook";if(c=="send"){bSend(v);return}if(c=="star"){if(db)dbRead();starTog(v);bDraw();render();return}if(db)dbRead();
  if(c!="del")bDel=null;if(c!="adel")lbX=false;bMsg="";
  if(c=="sort"){bS=v;try{localStorage.setItem("hisab-kitab-booksort",v)}catch(e){}}
  else if(c=="cols"){lbC=+v;try{localStorage.setItem("hisab-kitab-cols",v)}catch(e){}}
@@ -855,7 +865,7 @@ function bClick(ev){var t=ev.target.closest("[data-b]");if(!t)return;var s=t.get
  else if(c=="rsv"){var nn=$("lbn").value.trim();if(!nn)return;var other=E.some(function(z){return z.kind=="customer"&&z.party!==lbSel&&z.party.toLowerCase()==nn.toLowerCase()});
   if(other&&lbRen!=2){lbRen=2;bMsg="Is naam ka khata pehle se hai. Dono jodne ke liye dobara Save dabayein";lbDraw();$("lbn").value=nn;return}
   if(other)nn=E.filter(function(z){return z.kind=="customer"&&z.party!==lbSel&&z.party.toLowerCase()==nn.toLowerCase()})[0].party;
-  E.forEach(function(z){if(z.kind=="customer"&&z.party===lbSel)z.party=nn});save();names();lbSel=nn;lbRen=0}
+  E.forEach(function(z){if(z.kind=="customer"&&z.party===lbSel)z.party=nn});starMove("customer",lbSel,"customer",nn);save();names();lbSel=nn;lbRen=0}
  else if(c=="adel"){if(lbX){E=E.filter(function(z){return!(z.kind=="customer"&&z.party===lbSel)});save();names();lbSel=null;lbX=false}else lbX=true}
  bDraw();render()}
 function bInit(){$("db").onclick=bClick;$("lb").onclick=bClick;
