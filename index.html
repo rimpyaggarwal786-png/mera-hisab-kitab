@@ -217,6 +217,10 @@ body.dbook .tabs,body.dbook .tot,body.dbook #bk,body.dbook #parties,body.dbook #
 .ast{top:-4px;right:0;width:26px!important;height:26px;font-size:15px}.lst{top:8px;left:8px}.ast.on,.lst.on,.stb.on{color:#f59e0b!important}
 .n2 .lst{left:auto;right:56px;top:12px}.n3 .lst{top:3px;left:3px;width:26px!important;height:26px;font-size:15px}.n4 .lst,.n5 .lst{top:1px;left:1px;width:20px!important;height:20px;font-size:12px}
 #lb .acts .sm.stb,.sm.stb{font-weight:800;font-size:16px}
+body.sub.cashp #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}body.sub.cashp #list[data-c="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}
+body.sub.cashp #list .en{margin:0;padding:9px 8px;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column}body.sub.cashp #list .top{flex-direction:column;gap:2px}body.sub.cashp #list .top .amt{font-size:18px}body.sub.cashp #list .mut{font-size:11px}
+body.sub.cashp #list .act{margin-top:auto;padding-top:6px;flex-wrap:wrap;gap:4px}body.sub.cashp #list .act .sm{font-size:12px;padding:6px 8px;margin:0}body.sub.cashp #list .empty{grid-column:1/-1}
+body.sub.cashp #list[data-c="3"] .en{padding:7px 5px}body.sub.cashp #list[data-c="3"] .top b{font-size:12.5px}body.sub.cashp #list[data-c="3"] .top .amt{font-size:15px}body.sub.cashp #list[data-c="3"] .mut{font-size:10px}body.sub.cashp #list[data-c="3"] .act .sm{width:100%;font-size:11px;padding:5px 2px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f4f4c">
@@ -621,7 +625,8 @@ function openForm(){$("fw").className="";$("tf").textContent="✖ Form band kare
 function closeForm(){$("fw").className="hide";$("tf").textContent="➕ Nayi entry"}
 function reset(){editId=null;rcImg="";$("rcn").value="";$("rcf").value="";rcShow();$("irows").innerHTML="";$("rnd").value="";$("party").value="";$("amt").value="";$("pct").value="";$("note").value="";$("date").value=today();$("ft").textContent="Nayi entry";$("save").textContent="Entry save karein";$("cancel").className="sm hide";form()}
 function setTab(t){tab=t;flt=null;rlName=null;if(t!="cash")setKind(t);["customer","party","cash"].forEach(function(x,i){$("t"+(i+1)).className=x==t?"on":""});render()}
-function render(){bkInfo();lInfo();fInfo();mInfo();if(document.body.className!="dbook"&&document.body.className!="lbook"&&document.body.className!="milk"&&document.body.className!="home"&&document.body.className!="int"&&document.body.className!="cover"&&document.body.className!="fin")document.body.className="sub"+(flt&&tab!="cash"?" ac":"")+(tab=="cash"?" cashp":"");
+var cashC=2;try{cashC=+localStorage.getItem("hisab-kitab-cashcols")||2}catch(e){}
+function render(){$("list").setAttribute("data-c",cashC);bkInfo();lInfo();fInfo();mInfo();if(document.body.className!="dbook"&&document.body.className!="lbook"&&document.body.className!="milk"&&document.body.className!="home"&&document.body.className!="int"&&document.body.className!="cover"&&document.body.className!="fin")document.body.className="sub"+(flt&&tab!="cash"?" ac":"")+(tab=="cash"?" cashp":"");
  var m={},tl=0,td=0,tc=0;
  E.forEach(function(e){tc+=cashfx(e);if(e.kind=="cash")return;var k=e.kind+"|"+e.party;m[k]=m[k]||{n:e.party,k:e.kind,b:0,f:e.id,d:""};m[k].b+=fx(e);if(e.id<m[k].f)m[k].f=e.id;var dk=e.date+e.id;if(dk>m[k].d)m[k].d=dk});
  Object.keys(m).forEach(function(k){var b=m[k].b;if(b>0)tl+=b;else td-=b});
@@ -634,7 +639,7 @@ function render(){bkInfo();lInfo();fInfo();mInfo();if(document.body.className!="
  if(document.body.className=="lbook"&&lbSel!==null)$("ttl").setAttribute("data-nt","");else $("ttl").removeAttribute("data-nt");
  hmv(sc,sp,tl,td,tc);$("tl").textContent=fm(tl);$("td").textContent=fm(td);$("tc").textContent=(tc<0?"−":"")+fm(tc);
  var h="";
- if(tab=="cash")h='<div class="card pr" style="cursor:default"><div><b>Cash haath mein</b><div class="mut">Jama + cash payment mila − cash payment diya</div></div><div class="amt '+(tc<0?"r":"g")+'">'+(tc<0?"−":"")+fm(tc)+'</div></div>';
+ if(tab=="cash")h='<div class="card pr" style="cursor:default"><div><b>Cash haath mein</b><div class="mut">Jama + cash payment mila − cash payment diya</div></div><div class="amt '+(tc<0?"r":"g")+'">'+(tc<0?"−":"")+fm(tc)+'</div></div>'+'<div class="bch"><span>Ek line mein</span>'+[2,3].map(function(n){return'<button type="button" class="'+(cashC==n?"on":"")+'" data-cc="'+n+'">'+n+'</button>'}).join("")+'</div>';
  else{var L=Object.keys(m).map(function(k){return m[k]}).filter(function(a){return a.k==tab}).sort(accSort);
   if(!L.length)h='<div class="empty">Abhi koi '+(tab=="customer"?"customer":"party")+' nahi. Upar se entry daalein.</div>';
   L.forEach(function(a){if(flt&&a.n!==flt)return;if(!flt){h+=avTile(a);return}var c=a.b>0?"g":a.b<0?"r":"",nat=a.k=="party"?-a.b:a.b,t=(a.b>0?"Lena hai":a.b<0?"Dena hai":"Hisab barabar")+(nat<0?" (zyada payment)":"");
@@ -674,7 +679,8 @@ $("list").onclick=function(ev){var im=ev.target.getAttribute("data-im");if(im){v
   $("ft").textContent="Entry edit karein";$("save").textContent="Badlav save karein";$("cancel").className="sm";prev();openForm()}
  if(de){de=+de;if(delId===de){E=E.filter(function(z){return z.id!==de});delId=null;save();render();names()}else{delId=de;render()}}
 };
-$("parties").onclick=function(ev){var t=ev.target,ea=t.getAttribute("data-ea");var sk=t.getAttribute("data-star");if(sk){starTog(sk);render();return}
+$("parties").onclick=function(ev){var t=ev.target,ea=t.getAttribute("data-ea");
+ var cc=t.getAttribute("data-cc");if(cc){cashC=+cc;try{localStorage.setItem("hisab-kitab-cashcols",cc)}catch(e){}render();return}var sk=t.getAttribute("data-star");if(sk){starTog(sk);render();return}
  var rl=t.getAttribute("data-rl");if(rl){rlName=rlName===rl?null:rl;render();return}
  if(t.id=="rlx"){rlName=null;render();return}
  var pm=t.getAttribute("data-pm");
