@@ -1045,6 +1045,10 @@ function ivDrawS(g,W,H,v,T){
  if(v.nt||v.tm){t(L.notes+":",M,y+30,25,{b:1});y=para((v.nt?v.nt:"")+(v.nt&&v.tm?"\n":"")+(v.tm||""),M,y+62,w*.6,24,{c:GR})+6}
  var sy=sig(R,y-10,420);y=Math.max(y,sy)+10;t(L.thanks,W/2,y+40,26,{b:1,c:A,a:"center",w:w});return y+60}
 function ivDraw(g,W,H,v,T){
+ if(T.head!="swa"&&T.head!="swb"&&T.head!="rcpt"&&ivHas(ivIm)&&ivIm.naturalWidth/ivIm.naturalHeight>2.2){var M0=T.m,bw=W-2*M0,bh=Math.min(Math.round(bw*ivIm.naturalHeight/ivIm.naturalWidth),190),bw2=Math.round(bh*ivIm.naturalWidth/ivIm.naturalHeight),im=ivIm;
+  g.fillStyle=T.bg;g.fillRect(0,0,W,H);g.drawImage(im,M0+(bw-bw2)/2,Math.round(M0*.6),bw2,bh);var sh=Math.round(M0*.6)+bh;ivIm=null;g.save();g.translate(0,sh);var r;try{r=ivDraw0(g,W,Math.max(100,H-sh),v,T)}finally{ivIm=im;g.restore()}return r+sh}
+ return ivDraw0(g,W,H,v,T)}
+function ivDraw0(g,W,H,v,T){
  if(T.head=="swa"||T.head=="swb")return ivDrawS(g,W,H,v,T);
  var L=IL[v.lang]||IL.hl,B=IV.biz,K=T.k,M=T.m,R=W-M,y,C=ivCalc(v),acc=T.acc,GR="#6b7280";
  function F(sz,b){return(b?"bold ":"")+Math.round(sz*K)+"px "+T.font}
@@ -1089,6 +1093,14 @@ function ivDraw(g,W,H,v,T){
   g.strokeStyle=acc;g.lineWidth=5;g.strokeRect(34,34,W-68,H-68);g.lineWidth=2;g.strokeRect(54,54,W-108,H-108);
   var lg4=logo(W/2-60,86,120);y=86+(lg4?150:20);t(B.n,W/2,y+40,56,{b:1,c:acc,a:"center",w:R-M});y+=62;if(cs)y=para(cs,W/2,y+30,R-M-60,26,{a:"center",c:GR});
   y+=22;ln(M,y,W/2-90,y,acc,2);ln(W/2+90,y,R,y,acc,2);t(L.inv,W/2,y+10,34,{b:1,c:T.ac2,a:"center",w:170});y+=62}
+ /* bank + QR strip */
+ var bl0=ivBankL(L),hasQ=ivHas(ivQm);
+ if(bl0.length||hasQ||UP){var qs0=hasQ?220:0,bx0=bl0.length*36+(UP?44:0)+(bl0.length?48:0)+24,bh0=Math.max(bx0,hasQ?qs0+80:0),bt=y;
+  fr(M,bt,R-M,bh0,T.soft);g.strokeStyle=acc;g.lineWidth=2;g.strokeRect(M,bt,R-M,bh0);var by=bt+16;
+  if(bl0.length){t(L.bank,M+20,by+30,26,{b:1,c:acc});by+=46;bl0.forEach(function(r){t(r[0]+":",M+20,by+22,25,{c:GR});t(r[1],M+210,by+22,26,{b:1,w:R-M-210-(hasQ?qs0+90:40)});by+=36})}
+  if(UP){t(UP,M+20,by+30,26,{b:1,c:T.ac2,w:R-M-(hasQ?qs0+90:40)})}
+  if(hasQ){var qw0=ivQm.naturalWidth>=ivQm.naturalHeight?qs0:qs0*ivQm.naturalWidth/ivQm.naturalHeight,qh0=ivQm.naturalHeight>ivQm.naturalWidth?qs0:qs0*ivQm.naturalHeight/ivQm.naturalWidth,qx=R-qs0-30+(qs0-qw0)/2;t(L.scan,R-qs0/2-30,bt+36,24,{b:1,c:acc,a:"center",w:qs0+30});fr(qx-8,bt+48,qw0+16,qh0+16,"#fff");g.drawImage(ivQm,qx,bt+56,qw0,qh0)}
+  y=bt+bh0+34}
  /* customer + meta */
  var yb=y;t(L.billto,M,yb,24,{b:1,c:acc});t(v.cn,M,yb+48,36,{b:1,w:(R-M)*.55});var yy=yb+62;
  if(v.cp){t(L.ph+": "+v.cp,M,yy+26,26,{c:GR});yy+=34}if(v.ca){yy=para(v.ca,M,yy+26,(R-M)*.55,26,{c:GR})-4}if(v.cg){t(L.gst+": "+v.cg,M,yy+26,26,{c:GR});yy+=34}
@@ -1117,9 +1129,6 @@ function ivDraw(g,W,H,v,T){
  t(L.bal,x0,ty+36,32,{b:1});t(fm(Math.max(0,C.bal)),R,ty+36,38,{b:1,a:"right",c:C.bal>0?"#b91c1c":"#15803d"});ty+=70;
  var yl=yT,lw=x0-M-40;
  if(v.nt){t(L.notes,M,yl+30,24,{b:1,c:acc});yl=para(v.nt,M,yl+66,lw,26)+14}
- if(UP){yl=para(UP,M,yl+34,lw,26,{b:1,c:T.ac2})+14}
- var bl=ivBankL(L);if(bl.length){t(L.bank,M,yl+34,24,{b:1,c:acc});yl+=40;bl.forEach(function(r){t(r[0]+": "+r[1],M,yl+28,24,{c:GR,w:lw});yl+=32});yl+=14}
- if(ivQm&&ivQm.complete&&ivQm.naturalWidth){var qs=Math.min(460,lw),qw=ivQm.naturalWidth>=ivQm.naturalHeight?qs:qs*ivQm.naturalWidth/ivQm.naturalHeight,qh=ivQm.naturalHeight>ivQm.naturalWidth?qs:qs*ivQm.naturalHeight/ivQm.naturalWidth;t(L.scan,M,yl+36,26,{b:1,c:acc});fr(M-10,yl+52,qw+20,qh+20,"#fff");g.strokeStyle="#d1d5db";g.lineWidth=2;g.strokeRect(M-10,yl+52,qw+20,qh+20);g.drawImage(ivQm,M,yl+62,qw,qh);yl+=qh+96}
  y=Math.max(ty,yl)+20;
  if(v.tm){t(L.terms,M,y+30,24,{b:1,c:acc});y=para(v.tm,M,y+64,R-M,24,{c:GR})+10}
  var sgi=ivHas(ivSg);y+=70+(sgi?120:0);if(sgi){var ss=Math.min(300/ivSg.naturalWidth,120/ivSg.naturalHeight);g.drawImage(ivSg,R-20-ivSg.naturalWidth*ss,y-14-ivSg.naturalHeight*ss,ivSg.naturalWidth*ss,ivSg.naturalHeight*ss)}ln(R-400,y,R,y,"#9ca3af",2);t(L.sign,R,y+38,24,{a:"right",c:GR});t(B.n,R,y+74,26,{a:"right",b:1,w:400});
@@ -1138,7 +1147,11 @@ function ivMsgTxt(v){var L=IL[v.lang]||IL.hl,C=ivCalc(v);var s="*"+IV.biz.n+"*\n
  s+=v.items.map(function(it,i){return(i+1)+". "+(it.n||"-")+"  "+ivQU(it)+" x "+fm(ivN(it.r))+" = "+fm(ivN(it.q)*ivN(it.r))}).join("\n");
  if(C.d>0)s+="\n"+L.disc+": - "+fm(C.d);if(C.tax>0)s+="\n"+(v.gt=="ig"?L.igst:L.cgst+"+"+L.sgst)+" "+ivN(v.gst)+"%: "+fm(C.tax);if(C.ship)s+="\n"+L.ship+": "+fm(C.ship);
  s+="\n\n*"+L.tot+": "+fm(C.tot)+"*";if(C.paid>0)s+="\n"+L.paid+": "+fm(C.paid);s+="\n*"+L.bal+": "+fm(Math.max(0,C.bal))+"*";if(IV.biz.u)s+="\n"+L.upi+": "+IV.biz.u;s+="\n\n"+L.thanks;return s}
-function ivWa(v){var p=ivS(v.cp).replace(/\D/g,"");if(p.length==11&&p.charAt(0)=="0")p=p.slice(1);if(p.length==10)p="91"+p;var u="https://wa.me/"+(p.length>=11?p:"")+"?text="+encodeURIComponent(ivMsgTxt(v));if(p.length<11)ivMsg="Customer ka phone number nahi hai ya galat hai. WhatsApp mein contact khud chunna padega.";window.open(u,"_blank")}
+function ivWaTxt(v){var p=ivS(v.cp).replace(/\D/g,"");if(p.length==11&&p.charAt(0)=="0")p=p.slice(1);if(p.length==10)p="91"+p;var u="https://wa.me/"+(p.length>=11?p:"")+"?text="+encodeURIComponent(ivMsgTxt(v));if(p.length<11)ivMsg="Customer ka phone number nahi hai ya galat hai. WhatsApp mein contact khud chunna padega.";window.open(u,"_blank")}
+function ivWa(v){var L=IL[v.lang]||IL.hl,C=ivCalc(v),cap=IV.biz.n+"\n"+L.inv+" "+v.no+" - "+fm(C.tot)+(C.bal>0?"\n"+L.bal+": "+fm(C.bal):"")+(IV.biz.u?"\n"+L.upi+": "+IV.biz.u:"")+"\n"+L.thanks,nm=ivFname(v,"jpg");ivMsg="⏳ Bill ki photo ban rahi hai...";ivStatus();
+ ivFile(v,"img").then(function(b){var f=null;try{f=new File([b],nm,{type:"image/jpeg"})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:cap}).then(function(){ivMsg="WhatsApp chunein, phir customer ka naam."}).catch(function(e){ivMsg=e&&e.name=="AbortError"?"":"Share nahi ho paya. Photo Downloads se bhej dein."});
+  return ivDl(b,nm).then(function(){ivMsg="Bill ki photo Downloads mein save ho gayi. WhatsApp mein customer ki chat kholkar photo bhej dein.";var p=ivS(v.cp).replace(/\D/g,"");if(p.length==10)p="91"+p;if(p.length>=11)window.open("https://wa.me/"+p+"?text="+encodeURIComponent(cap),"_blank")})}).catch(function(e){ivMsg="Bill nahi ban paya."}).then(ivStatus)}
 function ivDl(blob,name){if(DL)return DL.save({filename:name,data:blob});var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return Promise.resolve()}
 function ivFile(v,kind){return ivRender(v).then(function(c){if(kind=="pdf")return ivPdf(c);return new Promise(function(ok){c.toBlob(ok,"image/jpeg",.92)})})}
 function ivAct(v,kind,share){ivMsg="⏳ Bill ban raha hai...";ivStatus();var ext=kind=="pdf"?"pdf":"jpg",nm=ivFname(v,ext);
@@ -1180,7 +1193,7 @@ function ivView(){var v=ivById(ivSel);if(!v){ivV="list";return ivList()}var c=iv
  '<div class="bch"><span>Rang</span>'+IVCO.map(function(l){return'<button type="button" class="'+((v.col||"")==l[0]?"on":"")+'" data-v="col|'+l[0]+'">'+l[1]+'</button>'}).join("")+'</div><div class="bch"><span>Photo</span><button type="button" class="'+(v.pim?"on":"")+'" data-v="pim|1">Dikhayein</button><button type="button" class="'+(v.pim?"":"on")+'" data-v="pim|">Nahi</button></div><div class="bch"><span>Font</span>'+IVFO.map(function(l){return'<button type="button" class="'+((v.fnt||"")==l[0]?"on":"")+'" data-v="fnt|'+l[0]+'">'+l[1]+'</button>'}).join("")+'</div>'+
  '<div class="bch"><span>Size</span>'+IVSZ.map(function(l){return'<button type="button" class="'+((v.fsz||"")==l[0]?"on":"")+'" data-v="fsz|'+l[0]+'">'+l[1]+'</button>'}).join("")+'</div></div>'+
  '<div class="ivpv"><img id="ivimg" alt="Bill"></div>'+
- '<div class="card"><div class="ivb2">'+ivBtn("ivwa","wa","💬 WhatsApp par bhejein")+ivBtn("","pdfs","📄 PDF share")+ivBtn("","imgs","🖼️ Photo share")+ivBtn("","pdfd","⬇️ PDF download")+'</div><div class="prev" id="ivst">'+esc(ivMsg)+'</div></div>'+
+ '<div class="card"><div class="ivb2">'+ivBtn("ivwa","wa","💬 WhatsApp par bill ki photo bhejein")+ivBtn("","watx","📝 Sirf text bhejein")+ivBtn("","pdfs","📄 PDF share")+ivBtn("","imgs","🖼️ Photo share")+ivBtn("","pdfd","⬇️ PDF download")+'</div><div class="prev" id="ivst">'+esc(ivMsg)+'</div></div>'+
  (c.bal>0?'<div class="card"><b>💰 Paisa mila</b><div class="ivg"><div><input id="ivpa" type="number" inputmode="decimal" placeholder="Rakam ₹"></div><div>'+ivBtn("go","pay","➕ Jodein")+'</div></div><div class="mut">Baaki: '+fm(c.bal)+(v.led?" · ledger mein bhi jud jayega":"")+'</div></div>':'')+
  '<div class="card"><div class="ivb2">'+ivBtn("","edit|"+v.id,"✏️ Edit")+ivBtn("ivdl","del|"+v.id,ivDel===v.id?"Pakka delete?":"🗑 Delete")+'</div></div>'}
 function ivBiz(){var b=IV.biz;return'<div class="card ivc"><b>⚙️ Meri dukaan ki details</b><div class="mut">Ye har bill par chhapengi.</div><label>Dukaan ka naam</label><input id="bzN" value="'+esc(b.n)+'"><label>Pata</label><input id="bzA" value="'+esc(b.a)+'"><label>Phone</label><input id="bzP" type="tel" inputmode="tel" value="'+esc(b.p)+'"><label>GSTIN (agar ho)</label><input id="bzG" value="'+esc(b.g)+'"><label>UPI id (agar ho)</label><input id="bzU" value="'+esc(b.u)+'" placeholder="name@bank"><label>Shartein (har bill par)</label><input id="bzT" value="'+esc(b.t)+'" placeholder="Shartein">'+
@@ -1290,7 +1303,8 @@ function ivClick(ev){var t=ev.target.closest("[data-v]");if(!t)return;var s=t.ge
   if(isNew){v.id=Date.now();IV.list.push(v);IV.no++;if(v.led)ivLedger(v)}else{IV.list=IV.list.map(function(x){return x.id===v.id?v:x})}ivProdSave(v,isNew);
   ivSel=v.id;ivSave();ivEd=null;ivV="view";ivMsg="";ivDrawUI();render();window.scrollTo(0,0)}
  else if(c=="tpl"||c=="lng"||c=="fnt"||c=="fsz"||c=="col"||c=="pim"){var w=ivById(ivSel);if(!w)return;if(c=="col")w.col=a;else if(c=="pim")w.pim=!!a;else if(c=="tpl")w.tpl=+a;else if(c=="lng")w.lang=a;else if(c=="fnt")w.fnt=a;else w.fsz=a;ivSave();ivDrawUI()}
- else if(c=="wa"){var w2=ivById(ivSel);if(w2){ivMsg="";ivWa(w2);ivStatus()}}
+ else if(c=="wa"){var w2=ivById(ivSel);if(w2)ivWa(w2)}
+ else if(c=="watx"){var w6=ivById(ivSel);if(w6){ivMsg="";ivWaTxt(w6);ivStatus()}}
  else if(c=="pdfs"||c=="imgs"||c=="pdfd"){var w3=ivById(ivSel);if(w3)ivAct(w3,c=="imgs"?"img":"pdf",c!="pdfd")}
  else if(c=="pay"){var w4=ivById(ivSel),am=ivN($("ivpa").value);if(!w4||am<=0){$("ivpa").focus();return}var cc=ivCalc(w4);am=Math.min(am,Math.max(0,cc.bal));w4.paid=r2(w4.paid+am);if(w4.led&&am>0){E.push({id:Date.now(),kind:"customer",party:w4.cn,type:"mila",amt:am,pct:0,net:am,rnd:"",mode:"cash",date:today(),note:"Bill "+w4.no,items:[],rcn:"",rcp:""});save();names()}ivSave();ivDrawUI()}
  else if(c=="del"){var id=+a;if(ivDel===id){var dv=ivById(id);if(dv)ivProdBack(dv);IV.list=IV.list.filter(function(x){return x.id!==id});ivDel=null;ivSave();ivV="list";ivDrawUI();render();window.scrollTo(0,0)}else{ivDel=id;ivDrawUI()}}
